@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, Pressable, ActivityIndicator, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -43,13 +43,21 @@ export default function FriendProfileScreen() {
     try {
       await sendFriendRequest(user.id, id);
       setRequested(true);
-    } catch {
-      // Already requested or other error — show as requested anyway
-      setRequested(true);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : '';
+      if (msg.includes('duplicate') || msg.includes('unique') || msg.includes('already')) {
+        setRequested(true);
+      } else {
+        Alert.alert('Error', 'Could not send friend request. Please try again.');
+      }
     }
   }
 
-  if (!profile) return null;
+  if (!profile) return (
+    <SafeAreaView style={styles.safe}>
+      <ActivityIndicator style={{ marginTop: 80 }} color={Colors.black} />
+    </SafeAreaView>
+  );
 
   return (
     <SafeAreaView style={styles.safe}>

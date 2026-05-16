@@ -15,13 +15,13 @@ export default function TryOnScreen() {
   const router = useRouter();
   const { user } = useUserStore();
   const { garments, fetchGarments } = useWardrobeStore();
-  const { generate, saveAndSetCurrent, generating, resultUri, error } = useTryOn();
+  const { generate, saveAndSetCurrent, saveOnly, generating, resultUri, error } = useTryOn();
   const [selected, setSelected] = useState<GarmentRow[]>([]);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (user) fetchGarments(user.id);
-  }, [user]);
+  }, [user, fetchGarments]);
 
   function toggleSelect(garment: GarmentRow) {
     setSelected((prev) =>
@@ -32,7 +32,11 @@ export default function TryOnScreen() {
   }
 
   async function handleGenerate() {
-    await generate(selected);
+    try {
+      await generate(selected);
+    } catch {
+      // error already set in useTryOn state
+    }
   }
 
   async function handleSetCurrent() {
@@ -43,7 +47,7 @@ export default function TryOnScreen() {
 
   async function handleSaveOutfit() {
     if (!resultUri) return;
-    await saveAndSetCurrent(resultUri, selected.map((g) => g.id), 'My Outfit');
+    await saveOnly(resultUri, selected.map((g) => g.id), 'My Outfit');
     router.back();
   }
 

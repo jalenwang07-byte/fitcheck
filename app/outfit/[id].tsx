@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, Pressable, Share } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, Pressable, Share, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,15 +13,18 @@ import { Colors } from '../../constants/colors';
 export default function OutfitDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { outfits, setCurrentOutfit, removeOutfit } = useOutfitStore();
+  const { outfits, setCurrentOutfit, removeOutfit, fetchOutfits } = useOutfitStore();
   const { garments, fetchGarments } = useWardrobeStore();
   const { user } = useUserStore();
 
   const outfit = outfits.find((o) => o.id === id);
 
   useEffect(() => {
-    if (user) fetchGarments(user.id);
-  }, [user]);
+    if (user) {
+      fetchGarments(user.id);
+      fetchOutfits(user.id);
+    }
+  }, [user, fetchGarments, fetchOutfits]);
 
   if (!outfit) return null;
 
@@ -34,13 +37,28 @@ export default function OutfitDetailScreen() {
 
   async function handleSetCurrent() {
     if (!user || !outfit) return;
-    await setCurrentOutfit(user.id, outfit.id);
+    try {
+      await setCurrentOutfit(user.id, outfit.id);
+    } catch {
+      Alert.alert('Error', 'Failed to update current look. Please try again.');
+    }
   }
 
   async function handleDelete() {
     if (!outfit) return;
-    await removeOutfit(outfit.id);
-    router.back();
+    Alert.alert('Delete Outfit', 'Are you sure? This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete', style: 'destructive', onPress: async () => {
+          try {
+            await removeOutfit(outfit.id);
+            router.back();
+          } catch {
+            Alert.alert('Error', 'Failed to delete outfit. Please try again.');
+          }
+        }
+      },
+    ]);
   }
 
   return (

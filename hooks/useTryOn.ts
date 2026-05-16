@@ -47,5 +47,10 @@ export function useTryOn() {
     return outfit;
   }
 
-  return { generate, saveAndSetCurrent, generating, resultUri, error };
+  async function saveOnly(tryOnUri: string, garmentIds: string[], name?: string) {
+    if (!user) return;
+    return await saveOutfit(user.id, { tryOnUri, garmentIds, name });
+  }
+
+  return { generate, saveAndSetCurrent, saveOnly, generating, resultUri, error };
 }

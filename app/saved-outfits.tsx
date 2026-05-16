@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, Image, Pressable } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, Pressable, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,11 +10,11 @@ import { Colors } from '../constants/colors';
 export default function SavedOutfitsScreen() {
   const router = useRouter();
   const { user } = useUserStore();
-  const { outfits, fetchOutfits } = useOutfitStore();
+  const { outfits, fetchOutfits, loading } = useOutfitStore();
 
   useEffect(() => {
     if (user) fetchOutfits(user.id);
-  }, [user]);
+  }, [user, fetchOutfits]);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -26,6 +26,7 @@ export default function SavedOutfitsScreen() {
         <View style={{ width: 24 }} />
       </View>
 
+      {loading && <ActivityIndicator style={{ marginTop: 40 }} color={Colors.black} />}
       <FlatList
         data={outfits}
         numColumns={2}
