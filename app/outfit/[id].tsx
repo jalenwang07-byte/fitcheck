@@ -28,15 +28,17 @@ export default function OutfitDetailScreen() {
   const outfitGarments = garments.filter((g) => outfit.garment_ids.includes(g.id));
 
   async function handleShare() {
+    if (!outfit) return;
     await Share.share({ url: outfit.try_on_image_url, message: 'Check out my outfit on FitCheck!' });
   }
 
   async function handleSetCurrent() {
-    if (!user) return;
+    if (!user || !outfit) return;
     await setCurrentOutfit(user.id, outfit.id);
   }
 
   async function handleDelete() {
+    if (!outfit) return;
     await removeOutfit(outfit.id);
     router.back();
   }
