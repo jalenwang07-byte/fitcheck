@@ -28,7 +28,8 @@ export async function createOutfit(userId: string, input: CreateOutfitInput): Pr
 }
 
 export async function setCurrentOutfit(userId: string, outfitId: string): Promise<void> {
-  await supabase.from('outfits').update({ is_current: false }).eq('user_id', userId);
+  const { error: clearError } = await supabase.from('outfits').update({ is_current: false }).eq('user_id', userId);
+  if (clearError) throw clearError;
   const { error } = await supabase
     .from('outfits')
     .update({ is_current: true })

@@ -17,6 +17,7 @@ export function useAvatar() {
   const { user, updateProfile } = useUserStore();
 
   async function buildAvatar(input: AvatarSetupInput): Promise<string> {
+    if (!user) throw new Error('Not authenticated');
     setProcessing(true);
     setError(null);
     try {

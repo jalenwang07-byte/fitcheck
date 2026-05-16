@@ -27,8 +27,13 @@ export const useOutfitStore = create<OutfitState>((set, get) => ({
 
   fetchOutfits: async (userId) => {
     set({ loading: true });
-    const outfits = await listOutfits(userId);
-    set({ outfits, loading: false });
+    try {
+      const outfits = await listOutfits(userId);
+      set({ outfits, loading: false });
+    } catch (e) {
+      set({ loading: false });
+      throw e;
+    }
   },
 
   fetchCurrentOutfit: async (userId) => {

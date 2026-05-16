@@ -15,11 +15,17 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
 
   fetchFeed: async (userId) => {
     set({ loading: true });
-    const feed = await getFriendsFeed(userId);
-    set({ feed, loading: false });
+    try {
+      const feed = await getFriendsFeed(userId);
+      set({ feed, loading: false });
+    } catch (e) {
+      set({ loading: false });
+      throw e;
+    }
   },
 
   toggleLike: async (outfitId, userId, hasLiked) => {
+    const previous = get().feed;
     set((state) => ({
       feed: state.feed.map((item) =>
         item.currentOutfit?.id === outfitId
@@ -31,6 +37,11 @@ export const useFriendsStore = create<FriendsState>((set, get) => ({
           : item
       ),
     }));
-    await toggleLike(outfitId, userId, hasLiked);
+    try {
+      await toggleLike(outfitId, userId, hasLiked);
+    } catch (e) {
+      set({ feed: previous });
+      throw e;
+    }
   },
 }));

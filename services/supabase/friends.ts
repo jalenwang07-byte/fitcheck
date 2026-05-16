@@ -79,9 +79,11 @@ export async function getFriendsFeed(userId: string): Promise<FeedItem[]> {
 
 export async function toggleLike(outfitId: string, userId: string, hasLiked: boolean): Promise<void> {
   if (hasLiked) {
-    await supabase.from('outfit_likes').delete().eq('outfit_id', outfitId).eq('user_id', userId);
+    const { error } = await supabase.from('outfit_likes').delete().eq('outfit_id', outfitId).eq('user_id', userId);
+    if (error) throw error;
   } else {
-    await supabase.from('outfit_likes').insert({ outfit_id: outfitId, user_id: userId });
+    const { error } = await supabase.from('outfit_likes').insert({ outfit_id: outfitId, user_id: userId });
+    if (error) throw error;
   }
 }
 

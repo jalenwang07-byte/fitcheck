@@ -19,8 +19,13 @@ export const useUserStore = create<UserState>((set, get) => ({
 
   refreshProfile: async (userId) => {
     set({ loading: true });
-    const profile = await getProfile(userId);
-    set({ user: profile, loading: false });
+    try {
+      const profile = await getProfile(userId);
+      set({ user: profile, loading: false });
+    } catch (e) {
+      set({ loading: false });
+      throw e;
+    }
   },
 
   updateProfile: async (updates) => {
