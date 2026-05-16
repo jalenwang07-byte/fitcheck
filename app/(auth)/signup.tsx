@@ -18,6 +18,8 @@ export default function SignupScreen() {
   async function handleSignup() {
     setError('');
     if (!username.trim()) { setError('Username is required'); return; }
+    if (!email.trim() || !email.includes('@')) { setError('Enter a valid email'); return; }
+    if (password.length < 6) { setError('Password must be at least 6 characters'); return; }
     setLoading(true);
     try {
       await signUp(email.trim(), password, username.trim().toLowerCase());

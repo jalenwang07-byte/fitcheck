@@ -22,7 +22,7 @@ const CATEGORIES: { key: GarmentCategory | 'all'; label: string }[] = [
 export function ClosetPanel() {
   const router = useRouter();
   const { user } = useUserStore();
-  const { garments, fetchGarments } = useWardrobeStore();
+  const { garments, fetchGarments, error } = useWardrobeStore();
   const [activeCategory, setActiveCategory] = useState<GarmentCategory | 'all'>('all');
 
   useEffect(() => {
@@ -59,7 +59,13 @@ export function ClosetPanel() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.grid}
         renderItem={({ item }) => <GarmentCard garment={item} />}
-        ListEmptyComponent={<Text style={styles.empty}>No items yet. Tap + to add.</Text>}
+        ListEmptyComponent={
+          error ? (
+            <Text style={styles.errorText}>{error}</Text>
+          ) : (
+            <Text style={styles.empty}>No items yet. Tap + to add.</Text>
+          )
+        }
       />
     </SafeAreaView>
   );
@@ -79,4 +85,5 @@ const styles = StyleSheet.create({
   grid: { padding: 16 },
   row: { justifyContent: 'space-between' },
   empty: { textAlign: 'center', color: Colors.gray400, marginTop: 60 },
+  errorText: { textAlign: 'center', color: Colors.error, marginTop: 60 },
 });

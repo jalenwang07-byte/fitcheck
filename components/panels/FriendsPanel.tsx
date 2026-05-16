@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
+import { Alert, View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -27,7 +27,7 @@ export function FriendsPanel() {
     <SafeAreaView edges={['top']} style={styles.safe}>
       <View style={styles.header}>
         <Text style={styles.title}>Friends</Text>
-        <Pressable onPress={() => {}}>
+        <Pressable onPress={() => Alert.alert('Add Friends', 'Search by username coming soon.')}>
           <Ionicons name="person-add-outline" size={22} color={Colors.black} />
         </Pressable>
       </View>

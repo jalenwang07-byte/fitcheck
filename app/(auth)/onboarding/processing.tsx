@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Image, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,8 +15,13 @@ export default function ProcessingScreen() {
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
 
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   useEffect(() => {
     startBuild();
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
   }, []);
 
   async function startBuild() {
@@ -24,17 +29,17 @@ export default function ProcessingScreen() {
     const heightCm = parseFloat(params.heightCm ?? '170');
     const weightKg = parseFloat(params.weightKg ?? '70');
 
-    const interval = setInterval(() => {
+    intervalRef.current = setInterval(() => {
       setStepIndex((i) => Math.min(i + 1, STEPS.length - 2));
     }, 1200);
 
     try {
       const uri = await buildAvatar({ photoUris, heightCm, weightKg, bodyType: params.bodyType || undefined });
-      clearInterval(interval);
+      if (intervalRef.current) clearInterval(intervalRef.current);
       setStepIndex(STEPS.length - 1);
       setAvatarUri(uri);
     } catch {
-      clearInterval(interval);
+      if (intervalRef.current) clearInterval(intervalRef.current);
     }
   }
 

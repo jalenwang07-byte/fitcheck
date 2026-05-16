@@ -16,6 +16,8 @@ export default function LoginScreen() {
 
   async function handleLogin() {
     setError('');
+    if (!email.trim() || !email.includes('@')) { setError('Enter a valid email'); return; }
+    if (password.length < 6) { setError('Password must be at least 6 characters'); return; }
     setLoading(true);
     try {
       await signIn(email.trim(), password);
