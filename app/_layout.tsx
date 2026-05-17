@@ -8,7 +8,7 @@ import { useUserStore } from '../stores/userStore';
 function AuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const segments = useSegments();
-  const { user, setUser, refreshProfile } = useUserStore();
+  const { user, loading, setUser, refreshProfile } = useUserStore();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -22,6 +22,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (loading) return;
     const inAuth = segments[0] === '(auth)';
     if (!user && !inAuth) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,7 +34,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       router.replace('/main' as any);
     }
-  }, [user, segments]);
+  }, [user, loading, segments]);
 
   return <>{children}</>;
 }

@@ -21,10 +21,9 @@ export const useUserStore = create<UserState>((set, get) => ({
     set({ loading: true });
     try {
       const profile = await getProfile(userId);
-      set({ user: profile, loading: false });
-    } catch (e) {
+      if (profile) set({ user: profile });
+    } finally {
       set({ loading: false });
-      throw e;
     }
   },
 

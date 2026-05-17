@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../../components/ui/Button';
 import { useAvatar } from '../../../hooks/useAvatar';
 import { Colors } from '../../../constants/colors';
+import { useUserStore } from '../../../stores/userStore';
 
 const STEPS = ['Removing backgrounds…', 'Estimating body proportions…', 'Generating your avatar…', 'Done!'];
 
@@ -12,6 +13,7 @@ export default function ProcessingScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ photoUris: string; heightCm: string; weightKg: string; bodyType: string }>();
   const { buildAvatar, processing, error } = useAvatar();
+  const { user, updateProfile } = useUserStore();
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
 
@@ -58,7 +60,18 @@ export default function ProcessingScreen() {
           <View style={styles.progressBox}>
             <ActivityIndicator size="large" color={Colors.black} />
             <Text style={styles.step}>{STEPS[stepIndex]}</Text>
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? (
+              <View style={{ alignItems: 'center', gap: 16, marginTop: 24 }}>
+                <Text style={{ color: Colors.error, textAlign: 'center', fontSize: 14 }}>{error}</Text>
+                <Button label="Try Again" onPress={startBuild} />
+                <Button label="Continue Without Avatar" variant="outline" onPress={async () => {
+                  if (user) {
+                    await updateProfile({ onboarding_complete: true });
+                  }
+                  router.replace('/main' as any);
+                }} />
+              </View>
+            ) : null}
           </View>
         )}
       </View>
